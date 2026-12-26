@@ -758,8 +758,6 @@ const SHADERS = {
         renderScene();
     }
 
-    
-
     function getParticleCount() {
         const small = window.innerWidth < 700;
         let count = small ? 900 : 1600;
