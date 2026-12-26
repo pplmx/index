@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#070812">
+    <meta name="theme-color" content="#140a19">
     <meta name="author" content="Purple Mystic">
     <title>紫玄 · To infinity and beyond</title>
     <meta name="description" content="紫玄的个人主页：To infinity and beyond。阅读博客与笔记，收听今日的秦时明月配乐。">
@@ -41,19 +41,13 @@
 <body>
     <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <div class="backdrop" aria-hidden="true">
-        <span class="glow glow-a"></span>
-        <span class="glow glow-b"></span>
-        <span class="stars"></span>
-    </div>
+    <canvas id="sakura" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
 
-    <header class="site-header">
+    <header class="topbar">
         <a class="brand" href="/" aria-label="紫玄首页">
             <span class="brand-mark" aria-hidden="true">紫</span>
-            <span class="brand-text">
-                紫玄
-                <small>yoooo.fun</small>
-            </span>
+            <span class="brand-name">yoooo.fun</span>
         </a>
         <nav class="site-nav" aria-label="主要导航">
             <a href="https://blog.yoooo.fun/">博客</a>
@@ -62,87 +56,69 @@
         </nav>
     </header>
 
-    <main id="main" class="hero">
-        <section class="hero-copy" aria-labelledby="site-title">
-            <p class="eyebrow">Personal home · since 2017</p>
-            <h1 id="site-title">紫玄</h1>
-            <p class="tagline" lang="en">To infinity and beyond.</p>
-            <p class="poem">
-                若今生执罔虚幻，已成落花。便许你来世雪扫眉发，执手天涯。<br>
-                你可愿青丝绾正，笑靥如花，借我一世年华。
-            </p>
-            <div class="actions">
-                <a class="button button-primary" href="https://blog.yoooo.fun/">
-                    进入博客
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 10h12M11 5l5 5-5 5"/>
-                    </svg>
-                </a>
-                <a class="button button-ghost" href="https://notes.yoooo.fun/">浏览笔记</a>
-            </div>
-        </section>
-
-        <aside class="profile-card" aria-label="个人资料与今日配乐">
-            <div class="profile-top">
-                <div class="portrait">
-                    <span class="portrait-ring" aria-hidden="true"></span>
+    <main id="main" class="stage">
+        <div class="stage-inner">
+            <div class="avatar-wrap">
+                <a class="avatar" href="https://blog.yoooo.fun/" aria-label="进入紫玄的博客">
                     <picture>
                         <source srcset="/assets/avatar.webp" type="image/webp">
                         <img src="/assets/avatar.jpg" width="118" height="118" alt="紫玄的头像" fetchpriority="high" decoding="async">
                     </picture>
-                </div>
-                <p class="identity-name">Purple Mystic</p>
-                <p class="identity-handle">@pplmx · yoooo.fun</p>
+                </a>
             </div>
 
-            <section class="player" aria-labelledby="music-title">
-                <div class="player-head">
-                    <h2 class="player-label" id="music-title">
-                        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
-                        今日 · 秦时明月
-                    </h2>
-                    <span class="track-count" id="trackCounter">1 / 7</span>
+            <p class="eyebrow">紫玄 <span class="dot" aria-hidden="true">·</span> <span lang="en">Purple Mystic</span></p>
+            <h1 id="site-title" lang="en">To infinity and beyond</h1>
+            <span class="divider" aria-hidden="true"></span>
+            <p class="poem">
+                若今生执罔虚幻，已成落花。便许你来世雪扫眉发，执手天涯。<br>
+                你可愿青丝绾正，笑靥如花，借我一世年华。
+            </p>
+        </div>
+    </main>
+
+    <div class="dock">
+        <section class="player" aria-label="今日配乐">
+            <div class="player-main">
+                <button class="play-button" id="playButton" type="button" aria-label="播放今日曲目" aria-pressed="false">
+                    <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M8.5 5.8v12.4a1 1 0 0 0 1.52.85l10.1-6.2a1 1 0 0 0 0-1.7L10.02 4.95A1 1 0 0 0 8.5 5.8Z"/>
+                    </svg>
+                    <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6.5" y="5" width="4" height="14" rx="1.2"/>
+                        <rect x="13.5" y="5" width="4" height="14" rx="1.2"/>
+                    </svg>
+                </button>
+
+                <div class="track-meta">
+                    <p class="track-title" id="trackTitle">乾坤鸣动</p>
+                    <p class="track-artist">秦时明月 OST · 魏小涵 <span class="track-count" id="trackCounter">1 / 7</span></p>
                 </div>
 
-                <div class="now-playing">
-                    <button class="play-button" id="playButton" type="button" aria-label="播放今日曲目" aria-pressed="false">
-                        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M8.5 5.8v12.4a1 1 0 0 0 1.52.85l10.1-6.2a1 1 0 0 0 0-1.7L10.02 4.95A1 1 0 0 0 8.5 5.8Z"/>
-                        </svg>
-                        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <rect x="6.5" y="5" width="4" height="14" rx="1.2"/>
-                            <rect x="13.5" y="5" width="4" height="14" rx="1.2"/>
-                        </svg>
-                    </button>
-                    <div class="track-meta">
-                        <p class="track-title" id="trackTitle">乾坤鸣动</p>
-                        <p class="track-artist">魏小涵 · 秦时明月 OST</p>
-                    </div>
-                    <button class="icon-button" id="nextButton" type="button" aria-label="下一首">
+                <div class="player-controls">
+                    <span class="time" aria-hidden="true">
+                        <span id="currentTime">0:00</span>
+                        <span class="time-sep">/</span>
+                        <span id="duration">0:00</span>
+                    </span>
+                    <button class="next-button" id="nextButton" type="button" aria-label="下一首">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m5 6 8 6-8 6V6ZM19 5v14"/>
                         </svg>
                     </button>
                 </div>
+            </div>
 
-                <div class="progress-row">
-                    <span id="currentTime">0:00</span>
-                    <input class="range" id="progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="播放进度" disabled>
-                    <span id="duration">0:00</span>
-                </div>
+            <input class="range" id="progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="播放进度" disabled>
+            <p class="sr-only" id="playerStatus" role="status" aria-live="polite">点击播放，今日的旋律才会开始。</p>
+            <noscript><p class="sr-only">音乐播放器需要启用 JavaScript；博客与笔记链接仍可正常访问。</p></noscript>
+            <audio id="audio" preload="none" loop></audio>
+        </section>
 
-                <p class="player-hint" id="playerStatus" role="status" aria-live="polite">点击播放，今日的旋律才会开始。</p>
-                <noscript>
-                    <p class="noscript">音乐播放器需要启用 JavaScript；博客与笔记链接仍可正常访问。</p>
-                </noscript>
-                <audio id="audio" preload="none" loop></audio>
-            </section>
-        </aside>
-    </main>
-
-    <footer class="site-footer">
-        <p>© 紫玄 · since 2017</p>
-        <p>Built with HTML, CSS &amp; JavaScript.</p>
-    </footer>
+        <footer class="site-footer">
+            <p>© 紫玄 · since 2017</p>
+            <p class="footer-mark">yoooo.fun</p>
+        </footer>
+    </div>
 </body>
 </html>
