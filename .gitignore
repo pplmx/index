@@ -5,3 +5,6 @@
 .idea
 out
 gen
+
+# Local lint cache
+.rumdl_cache
