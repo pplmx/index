@@ -9,15 +9,15 @@ Personal homepage of Purple Mystic (紫玄), deployed with GitHub Pages from
 - Full-viewport WebGL sakura scene loaded after the first paint
 - Responsive layout, dark theme, keyboard-accessible controls, and
   `prefers-reduced-motion` support
-- Audio loads only after the user presses play
+- Audio loads only after the user clicks the footer music control
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
 | `index.html` | Homepage markup, metadata, and structured data |
-| `index.css` | Layout, scene overlay, player dock, and responsive rules |
-| `app.js` | Daily track rotation, audio controls, and deferred scene loading |
+| `index.css` | Scene overlay, centered identity, footer, and responsive rules |
+| `app.js` | Daily track rotation, footer music toggle, and deferred scene loading |
 | `sakura.js` | WebGL blossom scene with DPR/particle caps and visibility pause |
 | `404.html` | Standalone not-found page |
 | `assets/` | Avatar and favicon assets |
@@ -42,7 +42,7 @@ pixel ratio and particle count and pauses its animation loop while the page is
 hidden. It renders a static frame when reduced motion is requested and falls
 back to the CSS gradient when WebGL is unavailable.
 
-The audio files in `audio/` are 96 kbps AAC conversions of the previous
-`qin_moon/*.mp3` assets. The playback list rotates by weekday and is configured
-in `app.js`. Each file is fetched only after clicking play, so it does not count
-toward the initial page load.
+The avatar links to the blog. The footer keeps the annual copyright and a
+single-line music toggle: the weekday track is shown there and is fetched only
+after clicking it. The audio files in `audio/` are 96 kbps AAC conversions of
+the previous `qin_moon/*.mp3` assets.

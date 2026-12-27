@@ -13,66 +13,30 @@
     ];
 
     const audio = document.getElementById("audio");
-    const playButton = document.getElementById("playButton");
-    const nextButton = document.getElementById("nextButton");
+    const musicToggle = document.getElementById("musicToggle");
     const titleEl = document.getElementById("trackTitle");
-    const counterEl = document.getElementById("trackCounter");
-    const currentEl = document.getElementById("currentTime");
-    const durationEl = document.getElementById("duration");
-    const progressEl = document.getElementById("progress");
     const statusEl = document.getElementById("playerStatus");
-    const playerEl = document.querySelector(".player");
 
-    if (audio && playButton && nextButton && titleEl && counterEl && currentEl && durationEl && progressEl && statusEl && playerEl) {
-        let trackIndex = new Date().getDay();
-        let loadedIndex = -1;
-
-        const formatTime = (seconds) => {
-            if (!Number.isFinite(seconds) || seconds < 0) {
-                return "0:00";
-            }
-            const total = Math.floor(seconds);
-            return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-        };
+    if (audio && musicToggle && titleEl && statusEl) {
+        const trackIndex = new Date().getDay();
+        const track = tracks[trackIndex];
+        let loaded = false;
 
         const setStatus = (text) => {
             statusEl.textContent = text;
         };
 
-        const setProgress = (percent) => {
-            const value = Math.min(100, Math.max(0, percent));
-            progressEl.value = String(value);
-            progressEl.style.setProperty("--progress", `${value}%`);
-        };
-
         const setPlayingUI = (playing) => {
-            playButton.setAttribute("aria-pressed", String(playing));
-            playButton.setAttribute("aria-label", playing ? "暂停" : "播放今日曲目");
-            playerEl.classList.toggle("is-playing", playing);
+            musicToggle.setAttribute("aria-pressed", String(playing));
+            musicToggle.setAttribute("aria-label", playing ? "暂停今日配乐" : "播放今日配乐");
         };
 
-        const updateTrackLabel = () => {
-            titleEl.textContent = tracks[trackIndex].title;
-            counterEl.textContent = `${trackIndex + 1} / ${tracks.length}`;
-        };
-
-        const resetPlayer = () => {
-            audio.pause();
-            audio.removeAttribute("src");
-            audio.load();
-            loadedIndex = -1;
-            progressEl.disabled = true;
-            setProgress(0);
-            currentEl.textContent = "0:00";
-            durationEl.textContent = "0:00";
-            setPlayingUI(false);
-            updateTrackLabel();
-        };
+        titleEl.textContent = track.title;
 
         const startPlayback = async () => {
-            if (loadedIndex !== trackIndex) {
-                audio.src = `/audio/${tracks[trackIndex].file}.m4a`;
-                loadedIndex = trackIndex;
+            if (!loaded) {
+                audio.src = `/audio/${track.file}.m4a`;
+                loaded = true;
                 audio.load();
             }
             setStatus("正在载入…");
@@ -84,7 +48,7 @@
             }
         };
 
-        playButton.addEventListener("click", () => {
+        musicToggle.addEventListener("click", () => {
             if (audio.paused) {
                 startPlayback();
             } else {
@@ -94,20 +58,9 @@
             }
         });
 
-        nextButton.addEventListener("click", () => {
-            const wasPlaying = !audio.paused;
-            trackIndex = (trackIndex + 1) % tracks.length;
-            resetPlayer();
-            if (wasPlaying) {
-                startPlayback();
-            } else {
-                setStatus("已切换到下一首，点击播放。");
-            }
-        });
-
         audio.addEventListener("playing", () => {
             setPlayingUI(true);
-            setStatus("正在播放");
+            setStatus(`正在播放：${track.title}`);
         });
 
         audio.addEventListener("pause", () => {
@@ -116,36 +69,10 @@
             }
         });
 
-        audio.addEventListener("loadedmetadata", () => {
-            progressEl.disabled = false;
-            durationEl.textContent = formatTime(audio.duration);
-        });
-
-        audio.addEventListener("timeupdate", () => {
-            if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
-                return;
-            }
-            const percent = (audio.currentTime / audio.duration) * 100;
-            setProgress(percent);
-            currentEl.textContent = formatTime(audio.currentTime);
-        });
-
         audio.addEventListener("error", () => {
             setPlayingUI(false);
             setStatus("音频加载失败，请稍后再试。");
         });
-
-        progressEl.addEventListener("input", () => {
-            if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
-                return;
-            }
-            const percent = Number(progressEl.value);
-            audio.currentTime = (percent / 100) * audio.duration;
-            setProgress(percent);
-            currentEl.textContent = formatTime(audio.currentTime);
-        });
-
-        updateTrackLabel();
     }
 
     // The scene is a separate file so the identity and links render before
