@@ -73,28 +73,50 @@ const SHADERS = {
         m[15] = 0.0;
     };
     Matrix44.loadLookAt = function (m, vpos, vlook, vup) {
-        let frontv = Vector3.create(vpos.x - vlook.x, vpos.y - vlook.y, vpos.z - vlook.z);
-        Vector3.normalize(frontv);
-        let sidev = Vector3.create(1.0, 0.0, 0.0);
-        Vector3.cross(sidev, vup, frontv);
-        Vector3.normalize(sidev);
-        let topv = Vector3.create(1.0, 0.0, 0.0);
-        Vector3.cross(topv, frontv, sidev);
-        Vector3.normalize(topv);
+        let fx = vpos.x - vlook.x;
+        let fy = vpos.y - vlook.y;
+        let fz = vpos.z - vlook.z;
+        let len = fx * fx + fy * fy + fz * fz;
+        if (len > 0.00001) {
+            len = 1.0 / Math.sqrt(len);
+            fx *= len;
+            fy *= len;
+            fz *= len;
+        }
+        let sx = vup.y * fz - vup.z * fy;
+        let sy = vup.z * fx - vup.x * fz;
+        let sz = vup.x * fy - vup.y * fx;
+        len = sx * sx + sy * sy + sz * sz;
+        if (len > 0.00001) {
+            len = 1.0 / Math.sqrt(len);
+            sx *= len;
+            sy *= len;
+            sz *= len;
+        }
+        let tx = fy * sz - fz * sy;
+        let ty = fz * sx - fx * sz;
+        let tz = fx * sy - fy * sx;
+        len = tx * tx + ty * ty + tz * tz;
+        if (len > 0.00001) {
+            len = 1.0 / Math.sqrt(len);
+            tx *= len;
+            ty *= len;
+            tz *= len;
+        }
 
-        m[0] = sidev.x;
-        m[1] = topv.x;
-        m[2] = frontv.x;
+        m[0] = sx;
+        m[1] = tx;
+        m[2] = fx;
         m[3] = 0.0;
 
-        m[4] = sidev.y;
-        m[5] = topv.y;
-        m[6] = frontv.y;
+        m[4] = sy;
+        m[5] = ty;
+        m[6] = fy;
         m[7] = 0.0;
 
-        m[8] = sidev.z;
-        m[9] = topv.z;
-        m[10] = frontv.z;
+        m[8] = sz;
+        m[9] = tz;
+        m[10] = fz;
         m[11] = 0.0;
 
         m[12] = -(vpos.x * m[0] + vpos.y * m[4] + vpos.z * m[8]);
@@ -105,9 +127,10 @@ const SHADERS = {
 
     //
     let timeInfo = {
-        'start': 0, 'prev': 0, // Date
+        'start': 0, 'prev': 0, // performance.now() milliseconds
         'delta': 0, 'elapsed': 0 // Number(sec)
     };
+    const PI2 = Math.PI * 2.0;
 
     //
     let gl;
@@ -138,11 +161,11 @@ const SHADERS = {
 
     function deleteRenderTarget(rt) {
         gl.deleteFramebuffer(rt.frameBuffer);
-        gl.deleteRenderbuffer(rt.renderBuffer);
+        if (rt.renderBuffer) gl.deleteRenderbuffer(rt.renderBuffer);
         gl.deleteTexture(rt.texture);
     }
 
-    function createRenderTarget(w, h) {
+    function createRenderTarget(w, h, withDepth) {
         let ret = {
             'width': w,
             'height': h,
@@ -150,7 +173,6 @@ const SHADERS = {
             'dtxArray': new Float32Array([1.0 / w, 1.0 / h])
         };
         ret.frameBuffer = gl.createFramebuffer();
-        ret.renderBuffer = gl.createRenderbuffer();
         ret.texture = gl.createTexture();
 
         gl.bindTexture(gl.TEXTURE_2D, ret.texture);
@@ -163,12 +185,15 @@ const SHADERS = {
         gl.bindFramebuffer(gl.FRAMEBUFFER, ret.frameBuffer);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ret.texture, 0);
 
-        gl.bindRenderbuffer(gl.RENDERBUFFER, ret.renderBuffer);
-        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, ret.renderBuffer);
+        if (withDepth) {
+            ret.renderBuffer = gl.createRenderbuffer();
+            gl.bindRenderbuffer(gl.RENDERBUFFER, ret.renderBuffer);
+            gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+            gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, ret.renderBuffer);
+            gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+        }
 
         gl.bindTexture(gl.TEXTURE_2D, null);
-        gl.bindRenderbuffer(gl.RENDERBUFFER, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
         return ret;
@@ -310,10 +335,6 @@ const SHADERS = {
     };
 
     function createPointFlowers() {
-        // get point sizes
-        let prm = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
-        renderSpec.pointSize = {'min': prm[0], 'max': prm[1]};
-
         let vtxsrc = SHADERS.sakura_point_vsh;
         let frgsrc = SHADERS.sakura_point_fsh;
 
@@ -358,7 +379,6 @@ const SHADERS = {
         pointFlower.fader.z = 0.1;  //near fade start
 
         //particles
-        let PI2 = Math.PI * 2.0;
         let tmpv3 = Vector3.create(0, 0, 0);
         let tmpv = 0;
         let symmetryrand = function () {
@@ -401,38 +421,40 @@ const SHADERS = {
         }
     }
 
+    function repeatPosition(prt, cmp, limit) {
+        if (Math.abs(prt.position[cmp]) - prt.size * 0.5 > limit) {
+            if (prt.position[cmp] > 0) {
+                prt.position[cmp] -= limit * 2.0;
+            } else {
+                prt.position[cmp] += limit * 2.0;
+            }
+        }
+    }
+
+    function repeatEuler(prt, cmp) {
+        prt.euler[cmp] = prt.euler[cmp] % PI2;
+        if (prt.euler[cmp] < 0.0) {
+            prt.euler[cmp] += PI2;
+        }
+    }
+
+    function compareDepth(p0, p1) {
+        return p0.zkey - p1.zkey;
+    }
+
     function renderPointFlowers() {
         //update
-        let PI2 = Math.PI * 2.0;
-        let limit = [pointFlower.area.x, pointFlower.area.y, pointFlower.area.z];
-        let repeatPos = function (prt, cmp, limit) {
-            if (Math.abs(prt.position[cmp]) - prt.size * 0.5 > limit) {
-                //out of area
-                if (prt.position[cmp] > 0) {
-                    prt.position[cmp] -= limit * 2.0;
-                } else {
-                    prt.position[cmp] += limit * 2.0;
-                }
-            }
-        };
-        let repeatEuler = function (prt, cmp) {
-            prt.euler[cmp] = prt.euler[cmp] % PI2;
-            if (prt.euler[cmp] < 0.0) {
-                prt.euler[cmp] += PI2;
-            }
-        };
+        let area = pointFlower.area;
 
         for (let i = 0; i < pointFlower.numFlowers; i++) {
             let prtcl = pointFlower.particles[i];
             prtcl.update(timeInfo.delta, timeInfo.elapsed);
-            repeatPos(prtcl, 0, pointFlower.area.x);
-            repeatPos(prtcl, 1, pointFlower.area.y);
-            repeatPos(prtcl, 2, pointFlower.area.z);
+            repeatPosition(prtcl, 0, area.x);
+            repeatPosition(prtcl, 1, area.y);
+            repeatPosition(prtcl, 2, area.z);
             repeatEuler(prtcl, 0);
             repeatEuler(prtcl, 1);
             repeatEuler(prtcl, 2);
-
-            prtcl.alpha = 1.0;//(pointFlower.area.z - prtcl.position[2]) * 0.5;
 
             prtcl.zkey = (camera.matrix[2] * prtcl.position[0]
                 + camera.matrix[6] * prtcl.position[1]
@@ -441,9 +463,7 @@ const SHADERS = {
         }
 
         // sort
-        pointFlower.particles.sort(function (p0, p1) {
-            return p0.zkey - p1.zkey;
-        });
+        pointFlower.particles.sort(compareDepth);
 
         // update data
         let ipos = pointFlower.positionArrayOffset;
@@ -460,7 +480,7 @@ const SHADERS = {
             pointFlower.dataArray[ieuler + 2] = prtcl.euler[2];
             ieuler += 3;
             pointFlower.dataArray[imisc] = prtcl.size;
-            pointFlower.dataArray[imisc + 1] = prtcl.alpha;
+            pointFlower.dataArray[imisc + 1] = 1.0;
             imisc += 2;
         }
 
@@ -646,20 +666,19 @@ const SHADERS = {
         //console.log("init post process");
     }
 
+    function bindColorTarget(rt) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rt.frameBuffer);
+        gl.viewport(0, 0, rt.width, rt.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+
     function renderPostProcess() {
         //gl.enable(gl.TEXTURE_2D);
         gl.disable(gl.DEPTH_TEST);
-        let bindRT = function (rt, isclear) {
-            gl.bindFramebuffer(gl.FRAMEBUFFER, rt.frameBuffer);
-            gl.viewport(0, 0, rt.width, rt.height);
-            if (isclear) {
-                gl.clearColor(0, 0, 0, 0);
-                gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-            }
-        };
 
         //make bright buff
-        bindRT(renderSpec.wHalfRT0, true);
+        bindColorTarget(renderSpec.wHalfRT0);
         useEffect(effectLib.mkBrightBuf, renderSpec.mainRT);
         drawEffect(effectLib.mkBrightBuf);
         unuseEffect(effectLib.mkBrightBuf);
@@ -668,13 +687,13 @@ const SHADERS = {
         for (let i = 0; i < 2; i++) {
             let p = 1.5 + 1 * i;
             let s = 2.0 + 1 * i;
-            bindRT(renderSpec.wHalfRT1, true);
+            bindColorTarget(renderSpec.wHalfRT1);
             useEffect(effectLib.dirBlur, renderSpec.wHalfRT0);
             gl.uniform4f(effectLib.dirBlur.program.uniforms.uBlurDir, p, 0.0, s, 0.0);
             drawEffect(effectLib.dirBlur);
             unuseEffect(effectLib.dirBlur);
 
-            bindRT(renderSpec.wHalfRT0, true);
+            bindColorTarget(renderSpec.wHalfRT0);
             useEffect(effectLib.dirBlur, renderSpec.wHalfRT1);
             gl.uniform4f(effectLib.dirBlur.program.uniforms.uBlurDir, 0.0, p, 0.0, s);
             drawEffect(effectLib.dirBlur);
@@ -712,6 +731,10 @@ const SHADERS = {
         initPointFlowers();
         initPostProcess();
 
+        updateProjection();
+    }
+
+    function updateProjection() {
         //camera.position.z = 17.320508;
         camera.position.z = pointFlower.area.z + projection.nearfar[0];
         projection.angle = Math.atan2(pointFlower.area.y, camera.position.z + pointFlower.area.z) * 180.0 / Math.PI * 2.0;
@@ -742,16 +765,16 @@ const SHADERS = {
         gl.clearColor(0.2, 0.2, 0.5, 1.0);
         gl.viewport(0, 0, renderSpec.width, renderSpec.height);
 
-        let rtfunc = function (rtname, rtw, rth) {
-            let rt = renderSpec[rtname];
-            if (rt) deleteRenderTarget(rt);
-            renderSpec[rtname] = createRenderTarget(rtw, rth);
-        };
-        rtfunc('mainRT', renderSpec.width, renderSpec.height);
-        rtfunc('wFullRT0', renderSpec.width, renderSpec.height);
-        rtfunc('wFullRT1', renderSpec.width, renderSpec.height);
-        rtfunc('wHalfRT0', renderSpec.halfWidth, renderSpec.halfHeight);
-        rtfunc('wHalfRT1', renderSpec.halfWidth, renderSpec.halfHeight);
+        const targets = [
+            ['mainRT', renderSpec.width, renderSpec.height, true],
+            ['wHalfRT0', renderSpec.halfWidth, renderSpec.halfHeight, false],
+            ['wHalfRT1', renderSpec.halfWidth, renderSpec.halfHeight, false]
+        ];
+        for (const [name, width, height, withDepth] of targets) {
+            const previous = renderSpec[name];
+            if (previous) deleteRenderTarget(previous);
+            renderSpec[name] = createRenderTarget(width, height, withDepth);
+        }
     }
 
     function render() {
@@ -772,11 +795,17 @@ const SHADERS = {
     let rafId = 0;
     let resizeRaf = 0;
     let booted = false;
+    const qualitySteps = [1, 0.8, 0.65, 0.5, 0.4];
+    let qualityIndex = 0;
+    let sampleStart = 0;
+    let sampleFrames = 0;
+    let sampleWarmupUntil = 0;
     const canvas = document.getElementById("sakura");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5);
+        const quality = qualitySteps[qualityIndex];
+        const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5) * quality;
         let w = Math.max(1, Math.round(window.innerWidth * dpr));
         let h = Math.max(1, Math.round(window.innerHeight * dpr));
         const maxPixels = 2400000;
@@ -787,21 +816,50 @@ const SHADERS = {
         canvas.height = h;
     }
 
+    function resetPerfSample(now) {
+        sampleStart = now;
+        sampleFrames = 0;
+        sampleWarmupUntil = now + 1800;
+    }
+
+    function adaptQuality(now) {
+        if (!running) return;
+        if (now < sampleWarmupUntil) {
+            sampleStart = now;
+            sampleFrames = 0;
+            return;
+        }
+        sampleFrames++;
+        const elapsed = now - sampleStart;
+        if (elapsed < 1200) return;
+        const fps = sampleFrames * 1000 / elapsed;
+        sampleStart = now;
+        sampleFrames = 0;
+        if (fps >= 28 || qualityIndex >= qualitySteps.length - 1) return;
+        qualityIndex++;
+        resizeCanvas();
+        setViewports();
+        updateProjection();
+        sampleWarmupUntil = now + 1800;
+    }
+
     function animate() {
-        const now = new Date();
-        timeInfo.elapsed = (now - timeInfo.start) / 1000.0;
-        timeInfo.delta = Math.min((now - timeInfo.prev) / 1000.0, 0.05);
+        const now = performance.now();
+        timeInfo.elapsed = (now - timeInfo.start) / 1000;
+        timeInfo.delta = Math.min((now - timeInfo.prev) / 1000, 0.05);
         timeInfo.prev = now;
         if (running) {
             rafId = requestAnimationFrame(animate);
         }
+        adaptQuality(now);
         render();
     }
 
     function startLoop() {
         if (running || reduceMotion.matches || !gl) return;
         running = true;
-        timeInfo.prev = new Date();
+        timeInfo.prev = performance.now();
+        resetPerfSample(timeInfo.prev);
         rafId = requestAnimationFrame(animate);
     }
 
@@ -821,6 +879,7 @@ const SHADERS = {
             resizeCanvas();
             setViewports();
             initScene();
+            resetPerfSample(performance.now());
             if (reduceMotion.matches) {
                 render();
             }
@@ -864,7 +923,7 @@ const SHADERS = {
             setViewports();
             createScene();
             initScene();
-            timeInfo.start = new Date();
+            timeInfo.start = performance.now();
             timeInfo.prev = timeInfo.start;
             render();
             canvas.classList.add("is-ready");

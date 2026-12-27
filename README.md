@@ -40,9 +40,13 @@ Then open <http://127.0.0.1:8080/>.
 The sakura scene keeps the original WebGL particle renderer, but caps device
 pixel ratio and particle count and pauses its animation loop while the page is
 hidden. It renders a static frame when reduced motion is requested and falls
-back to the CSS gradient when WebGL is unavailable.
+back to the CSS gradient when WebGL is unavailable. When sustained animation
+falls below roughly 28 fps, it lowers the internal render resolution one step
+at a time; quality never scales back up during the same page view, avoiding
+oscillation.
 
 The avatar links to the blog. The footer keeps the annual copyright and a
 single-line music toggle: the weekday track is shown there and is fetched only
-after clicking it. The audio files in `audio/` are 96 kbps AAC conversions of
-the previous `qin_moon/*.mp3` assets.
+after clicking it. If loading fails, the next click retries the request. The
+audio files in `audio/` are 96 kbps AAC conversions of the previous
+`qin_moon/*.mp3` assets.

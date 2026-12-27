@@ -28,10 +28,14 @@
 
         const setPlayingUI = (playing) => {
             musicToggle.setAttribute("aria-pressed", String(playing));
-            musicToggle.setAttribute("aria-label", playing ? "暂停今日配乐" : "播放今日配乐");
+            musicToggle.setAttribute(
+                "aria-label",
+                `${playing ? "暂停" : "播放"}今日配乐：秦时明月 · ${track.title}`
+            );
         };
 
         titleEl.textContent = track.title;
+        setPlayingUI(false);
 
         const startPlayback = async () => {
             if (!loaded) {
@@ -43,8 +47,12 @@
             try {
                 await audio.play();
             } catch (error) {
+                if (error && error.name === "AbortError") {
+                    return;
+                }
+                loaded = false;
                 setPlayingUI(false);
-                setStatus("无法播放，请稍后再试。");
+                setStatus("无法播放，请点击重试。");
             }
         };
 
@@ -53,8 +61,6 @@
                 startPlayback();
             } else {
                 audio.pause();
-                setPlayingUI(false);
-                setStatus("已暂停");
             }
         });
 
@@ -64,14 +70,16 @@
         });
 
         audio.addEventListener("pause", () => {
-            if (!audio.ended) {
+            if (!audio.ended && !audio.error) {
                 setPlayingUI(false);
+                setStatus("已暂停");
             }
         });
 
         audio.addEventListener("error", () => {
+            loaded = false;
             setPlayingUI(false);
-            setStatus("音频加载失败，请稍后再试。");
+            setStatus("音频加载失败，请点击重试。");
         });
     }
 
