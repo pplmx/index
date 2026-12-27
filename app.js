@@ -94,7 +94,7 @@
         }
         sceneRequested = true;
         const script = document.createElement("script");
-        script.src = "/sakura.js";
+        script.src = "/sakura.js?v=00fa188a97";
         script.async = true;
         script.dataset.sakura = "";
         script.addEventListener("error", () => {
