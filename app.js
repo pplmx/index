@@ -21,6 +21,7 @@
         const trackIndex = new Date().getDay();
         const track = tracks[trackIndex];
         let loaded = false;
+        musicToggle.hidden = false;
 
         const setStatus = (text) => {
             statusEl.textContent = text;
@@ -88,7 +89,7 @@
     let sceneRequested = false;
 
     const loadScene = () => {
-        if (sceneRequested || document.querySelector("script[data-sakura]")) {
+        if (document.hidden || sceneRequested || document.querySelector("script[data-sakura]")) {
             return;
         }
         sceneRequested = true;
@@ -103,6 +104,9 @@
     };
 
     const scheduleScene = () => {
+        if (document.hidden) {
+            return;
+        }
         if ("requestIdleCallback" in window) {
             window.requestIdleCallback(loadScene, { timeout: 500 });
         } else {
@@ -110,9 +114,18 @@
         }
     };
 
-    if (document.readyState === "complete") {
+    const onLoad = () => {
         scheduleScene();
+        document.addEventListener("visibilitychange", () => {
+            if (document.readyState === "complete" && !document.hidden) {
+                scheduleScene();
+            }
+        });
+    };
+
+    if (document.readyState === "complete") {
+        onLoad();
     } else {
-        window.addEventListener("load", scheduleScene, { once: true });
+        window.addEventListener("load", onLoad, { once: true });
     }
 })();

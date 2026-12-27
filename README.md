@@ -43,7 +43,8 @@ hidden. It renders a static frame when reduced motion is requested and falls
 back to the CSS gradient when WebGL is unavailable. When sustained animation
 falls below roughly 28 fps, it lowers the internal render resolution one step
 at a time; quality never scales back up during the same page view, avoiding
-oscillation.
+oscillation. The scene is not fetched while the tab is hidden, and animation
+stays paused until the page becomes visible again.
 
 The avatar links to the blog. The footer keeps the annual copyright and a
 single-line music toggle: the weekday track is shown there and is fetched only

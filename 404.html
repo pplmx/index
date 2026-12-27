@@ -2,20 +2,24 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#070812">
+    <meta name="theme-color" content="#140a19">
+    <meta name="robots" content="noindex">
     <title>页面未找到 · 紫玄</title>
     <meta name="description" content="页面未找到，返回紫玄的个人主页。">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
     <style>
         :root {
-            --bg: #070812;
-            --text: #f7f5ff;
-            --muted: #a9a5c2;
-            --pink: #f0abfc;
-            --violet: #c084fc;
+            --ink: #fff;
+            --muted: rgba(255, 255, 255, 0.64);
+            --pink: #f4b6ce;
+            --sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+            --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+                "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+            --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         *,
@@ -25,22 +29,30 @@
         }
 
         html {
+            min-height: 100%;
             color-scheme: dark;
+            background: #09050d;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
+            min-height: 100svh;
             display: grid;
             place-items: center;
-            padding: 1.5rem;
+            padding:
+                max(1.5rem, env(safe-area-inset-top))
+                max(1.5rem, env(safe-area-inset-right))
+                max(1.5rem, env(safe-area-inset-bottom))
+                max(1.5rem, env(safe-area-inset-left));
             overflow-x: hidden;
             background:
-                radial-gradient(circle at 50% 0, #1c163d 0, transparent 55%),
-                linear-gradient(180deg, #080915, #05060e);
-            color: var(--text);
-            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+                radial-gradient(circle at 82% 8%, rgba(250, 244, 255, 0.28) 0%, rgba(159, 137, 165, 0.18) 15%, rgba(66, 43, 73, 0.16) 38%, rgba(9, 5, 13, 0) 64%),
+                linear-gradient(140deg, #241329 0%, #0e0714 48%, #050308 100%);
+            color: var(--ink);
+            font-family: var(--sans);
             line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
         main {
@@ -50,28 +62,30 @@
 
         .code {
             margin: 0;
-            color: var(--violet);
-            font-family: "Iowan Old Style", Palatino, Georgia, serif;
-            font-size: clamp(5.5rem, 20vw, 9rem);
-            font-weight: 600;
+            color: var(--pink);
+            font-family: var(--serif);
+            font-size: clamp(5.5rem, 20vw, 8.5rem);
+            font-weight: 500;
+            letter-spacing: 0.04em;
             line-height: 0.9;
-            background: linear-gradient(135deg, #fff, var(--pink) 48%, var(--violet));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            text-shadow:
+                0 2px 22px rgba(0, 0, 0, 0.4),
+                0 0 42px rgba(244, 182, 206, 0.25);
         }
 
         h1 {
-            margin: 1.25rem 0 0.6rem;
+            margin: 1.4rem 0 0.65rem;
+            font-family: var(--serif);
             font-size: clamp(1.35rem, 4vw, 1.75rem);
-            font-weight: 600;
+            font-weight: 500;
             letter-spacing: 0.04em;
         }
 
-        p {
+        .message {
             margin: 0;
             color: var(--muted);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+            letter-spacing: 0.03em;
         }
 
         .actions {
@@ -82,42 +96,58 @@
             margin-top: 2rem;
         }
 
-        a {
+        .actions a {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 46px;
-            padding: 0.7rem 1.2rem;
-            border: 1px solid transparent;
+            min-height: 44px;
+            padding: 0.6rem 1.15rem;
+            border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            color: rgba(255, 255, 255, 0.86);
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
             text-decoration: none;
-            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
-        a:first-child {
-            background: linear-gradient(135deg, var(--pink), var(--violet));
-            color: #180b28;
+        .actions a:first-child {
+            border-color: var(--pink);
+            background: var(--pink);
+            color: #1c0b24;
         }
 
-        a:last-child {
-            border-color: rgba(255, 255, 255, 0.14);
-            color: var(--text);
+        .actions a:hover,
+        .actions a:focus-visible {
+            border-color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
         }
 
-        a:hover {
-            transform: translateY(-2px);
+        .actions a:first-child:hover,
+        .actions a:first-child:focus-visible {
+            border-color: #fff;
+            background: #fff;
+            color: #1c0b24;
         }
 
-        a:focus-visible {
-            outline: 2px solid var(--pink);
+        :focus-visible {
+            outline: 2px solid #fff;
             outline-offset: 4px;
         }
 
+        @media (max-width: 380px) {
+            .actions {
+                flex-direction: column;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            a {
-                transition-duration: 0.01ms;
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
             }
         }
     </style>
@@ -126,11 +156,11 @@
     <main>
         <p class="code" aria-hidden="true">404</p>
         <h1>这里什么都没有，只有星光。</h1>
-        <p>你访问的页面不存在，可能已经搬走了。</p>
-        <div class="actions">
+        <p class="message">你访问的页面不存在，可能已经搬走了。</p>
+        <nav class="actions" aria-label="页面导航">
             <a href="/">回到首页</a>
             <a href="https://blog.yoooo.fun/">前往博客</a>
-        </div>
+        </nav>
     </main>
 </body>
 </html>

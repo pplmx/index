@@ -856,7 +856,7 @@ const SHADERS = {
     }
 
     function startLoop() {
-        if (running || reduceMotion.matches || !gl) return;
+        if (running || reduceMotion.matches || document.hidden || !gl) return;
         running = true;
         timeInfo.prev = performance.now();
         resetPerfSample(timeInfo.prev);

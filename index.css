@@ -54,6 +54,10 @@ a {
     color: inherit;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 button,
 input {
     font: inherit;
@@ -199,6 +203,9 @@ h1 {
 .poem {
     max-width: 620px;
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1em;
     color: rgba(255, 255, 255, 0.92);
     font-family: var(--serif);
     font-size: clamp(0.86rem, 1.2vw, 1rem);
@@ -210,8 +217,9 @@ h1 {
         0 0 26px rgba(0, 0, 0, 0.3);
 }
 
-.narrow-break {
-    display: none;
+.poem-line {
+    display: block;
+    text-wrap: balance;
 }
 
 /* Almost-invisible footer: copyright + one-line music toggle */
@@ -224,7 +232,7 @@ h1 {
     align-items: center;
     justify-content: center;
     gap: 0.35rem 0.9rem;
-    padding: 0 1rem clamp(0.75rem, 2.1vh, 1.25rem);
+    padding: 0 max(1rem, env(safe-area-inset-right)) max(clamp(0.75rem, 2.1vh, 1.25rem), env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     color: rgba(255, 255, 255, 0.58);
     font-size: 0.62rem;
     letter-spacing: 0.06em;
@@ -234,6 +242,11 @@ h1 {
 
 .footer-copy {
     margin: 0;
+}
+
+.footer-note {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.58);
 }
 
 .footer-copy a {
@@ -368,14 +381,8 @@ h1 {
 
     .site-footer {
         gap: 0.3rem 0.85rem;
-        padding: 0 0.75rem 0.75rem;
+        padding: 0 max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
         font-size: 0.57rem;
-    }
-}
-
-@media (max-width: 386px) {
-    .narrow-break {
-        display: inline;
     }
 }
 
