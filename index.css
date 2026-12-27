@@ -218,8 +218,14 @@ h1 {
 }
 
 .poem-line {
-    display: block;
-    text-wrap: balance;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+}
+
+.poem-clause {
+    white-space: nowrap;
 }
 
 /* Almost-invisible footer: copyright + one-line music toggle */
